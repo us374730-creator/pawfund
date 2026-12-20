@@ -1,0 +1,52 @@
+{
+  "rounds": 20000,
+  "online": {
+    "Random": {
+      "cumulative_regret": 110902.72247320694,
+      "pct_of_oracle_revenue": 51.8789251455085
+    },
+    "Fixed RM5": {
+      "cumulative_regret": 168934.68830818674,
+      "pct_of_oracle_revenue": 26.698654457626926
+    },
+    "Fixed RM10": {
+      "cumulative_regret": 145329.05838206623,
+      "pct_of_oracle_revenue": 36.94121892611145
+    },
+    "Fixed RM20": {
+      "cumulative_regret": 109757.19156282603,
+      "pct_of_oracle_revenue": 52.375974969509805
+    },
+    "Fixed RM50": {
+      "cumulative_regret": 17718.12242511389,
+      "pct_of_oracle_revenue": 92.31204539901232
+    },
+    "LinUCB": {
+      "cumulative_regret": 2334.426480788475,
+      "pct_of_oracle_revenue": 98.98708427602877
+    },
+    "LinTS": {
+      "cumulative_regret": 4100.874673770259,
+      "pct_of_oracle_revenue": 98.22061629557325
+    }
+  },
+  "lift_vs_best_fixed_pct_points": {
+    "LinUCB": 6.675038877016448,
+    "LinTS": 5.908570896560931
+  },
+  "best_fixed": "Fixed RM50",
+  "off_policy_evaluation": {
+    "estimates": {
+      "IPS": 11.674,
+      "SNIPS": 11.45857872006282,
+      "DR": 11.30498425843818
+    },
+    "true_value": 11.128521395463093,
+    "fixed_true_values": {
+      "Fixed RM5": 3.062599200103272,
+      "Fixed RM10": 4.203908053645203,
+      "Fixed RM20": 5.93092875764176,
+      "Fixed RM50": 10.430104264653654
+    }
+  }
+}

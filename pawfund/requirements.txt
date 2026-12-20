@@ -1,0 +1,11 @@
+numpy
+pandas
+scikit-learn
+matplotlib
+fastapi
+uvicorn
+pydantic
+groq
+python-dotenv
+kaggle
+pyarrow

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawFund · Help rescued pets</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2a2a2a;--mute:#6b6b6b;--brand:#e0662f;--brand2:#b94d1d;--line:#eadfd2;--ok:#2f8f5b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1000px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.25rem;color:var(--brand)}nav{display:flex;gap:6px;margin-left:auto}
+nav button{border:0;background:none;padding:8px 14px;border-radius:999px;font-size:.95rem;cursor:pointer;color:var(--mute)}
+nav button.on{background:var(--brand);color:#fff}
+main{max-width:1000px;margin:auto;padding:20px 16px 60px}
+h2{margin:.2em 0 .6em}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:150px;background:#f3e6d6;display:flex;align-items:center;justify-content:center;font-size:3.5rem;background-size:cover;background-position:center}
+.body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}.body h3{margin:0;font-size:1.05rem}
+.body p{margin:0;color:var(--mute);font-size:.92rem;line-height:1.4}
+.prog{height:8px;background:#f0e6da;border-radius:99px;overflow:hidden}.prog>i{display:block;height:100%;background:var(--ok)}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute)}
+.btn{border:0;background:var(--brand);color:#fff;padding:10px 16px;border-radius:10px;font-size:.95rem;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--brand2)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:130px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}.modal .panel{max-width:420px;width:100%}
+.amts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.amts button{flex:1;min-width:64px;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-weight:600}
+.amts button.sel{border-color:var(--brand);background:#fff1e9;color:var(--brand2)}
+.sug{background:#fff1e9;border:1px dashed var(--brand);padding:8px 12px;border-radius:10px;font-size:.9rem;margin-top:8px}
+.note{font-size:.8rem;color:var(--mute);margin-top:8px}.tag{display:inline-block;background:#fff1e9;color:var(--brand2);padding:2px 8px;border-radius:99px;font-size:.75rem}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:right;border-bottom:1px solid var(--line);font-size:.92rem}th:first-child,td:first-child{text-align:left}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.kpi b{font-size:1.4rem;display:block}
+.bar-row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.9rem}.bar-row i{display:block;height:14px;background:var(--brand);border-radius:4px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2a2a2a;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:20}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="logo">🐾 PawFund</span>
+<nav><button data-tab="browse" class="on">Campaigns</button><button data-tab="create">Start a campaign</button><button data-tab="dash">Dashboard</button></nav></div></header>
+<main>
+<section id="browse">
+  <h2>Help a rescued pet</h2>
+  <div class="panel" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <span>I'm a…</span>
+    <select id="pref" style="width:auto"><option value="">no preference</option><option value="cat">cat person 🐱</option><option value="dog">dog person 🐶</option></select>
+    <span class="note" style="margin:0">Used to personalise the suggested amount.</span>
+  </div>
+  <div id="list" class="grid"></div>
+</section>
+
+<section id="create" class="hide">
+  <h2>Start a campaign</h2>
+  <div class="panel">
+    <div class="row"><div><label>Pet name</label><input id="c_name" maxlength="50"></div>
+    <div><label>Species</label><select id="c_species"><option value="cat">Cat</option><option value="dog">Dog</option><option value="other">Other</option></select></div></div>
+    <div class="row"><div><label>Age (months)</label><input id="c_age" type="number" min="0" value="12"></div>
+    <div><label>Funding goal (RM)</label><input id="c_goal" type="number" min="1" value="500"></div></div>
+    <label>What does the pet need? (facts only — the AI will not invent anything else)</label>
+    <textarea id="c_notes" style="min-height:70px" maxlength="500" placeholder="e.g. Needs sterilisation and vaccinations"></textarea>
+    <label>Photo URL (optional)</label><input id="c_photo" placeholder="https://…">
+    <label>How urgent is the need? <span id="urgv">50%</span></label><input id="c_urg" type="range" min="0" max="100" value="50">
+    <div style="margin-top:12px"><button class="btn" id="gen">✨ Write story with AI</button></div>
+    <div id="draftbox" class="hide">
+      <label>Title (edit freely)</label><input id="c_title">
+      <label>Story (edit freely — please check every fact before publishing)</label><textarea id="c_story"></textarea>
+      <div class="note" id="src"></div>
+      <div style="margin-top:12px"><button class="btn" id="publish">Publish campaign</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="dash" class="hide">
+  <h2>Dashboard</h2>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel"><h3 style="margin-top:0">Which ask amounts the bandit is showing</h3>
+    <div id="bars"></div><table id="tbl" style="margin-top:12px"></table>
+    <div class="note">The bandit learns online: it starts exploring all amounts and shifts toward what earns the most for each kind of donor.</div></div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="panel">
+  <h3 id="m_title" style="margin-top:0"></h3>
+  <div class="sug" id="m_sug"></div>
+  <div class="amts" id="m_amts"></div>
+  <label>Or enter your own amount (RM)</label><input id="m_custom" type="number" min="1" step="1">
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="m_go" style="flex:1">Donate</button><button class="btn ghost" id="m_no">Not now</button></div>
+  <div class="note">Demo mode: no real payment is taken. A live site would hand off to Billplz / FPX / Stripe and store only a payment reference.</div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), AMTS=[5,10,20,50];
+const sid=(localStorage.sid||(localStorage.sid=Math.random().toString(36).slice(2)));
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+  if(!r.ok){let d="";try{d=(await r.json()).detail}catch(e){} throw new Error(typeof d==="string"&&d?d:"Request failed ("+r.status+")")}
+  return r.json();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["browse","create","dash"].forEach(t=>$("#"+t).classList.toggle("hide",t!==b.dataset.tab));
+  if(b.dataset.tab==="dash")loadDash(); if(b.dataset.tab==="browse")loadList();
+});
+$("#pref").value=localStorage.pref||""; $("#pref").onchange=e=>localStorage.pref=e.target.value;
+
+async function loadList(){
+  const cs=await api("/api/campaigns");
+  $("#list").innerHTML=cs.map(c=>{
+    const pct=Math.min(100,Math.round(100*c.raised/c.goal));
+    const pic=c.photo_url?`style="background-image:url('${esc(c.photo_url)}')"`:"";
+    return `<div class="card"><div class="pic" ${pic}>${c.photo_url?"":(c.species==="dog"?"🐶":c.species==="cat"?"🐱":"🐾")}</div>
+    <div class="body"><h3>${esc(c.title)}</h3><p>${esc(c.story)}</p>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="meta"><span>RM${Math.round(c.raised)} raised</span><span>goal RM${Math.round(c.goal)}</span></div>
+    <button class="btn" data-id="${c.id}">Donate</button></div></div>`}).join("")||"<p>No campaigns yet.</p>";
+  $("#list").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>openDonate(cs.find(c=>c.id==b.dataset.id)));
+}
+
+let cur=null, ev=null, chosen=null;
+async function openDonate(c){
+  cur=c; ev=null; chosen=null; $("#m_custom").value="";
+  $("#m_title").textContent="Support "+c.name; $("#m_sug").textContent="Finding the best suggestion for you…";
+  $("#m_amts").innerHTML=AMTS.map(a=>`<button data-a="${a}">RM${a}</button>`).join("");
+  $("#modal").classList.add("on");
+  const pref=localStorage.pref||"";
+  try{
+    ev=await api("/ask",{session_id:sid,mobile:innerWidth<768?1:0,evening:new Date().getHours()>=18?1:0,
+      urgency:c.urgency,photo:c.photo_score,species_match:pref&&pref===c.species?1:0});
+    chosen=ev.suggested_amount_rm; $("#m_sug").textContent=`Suggested: RM${chosen}`; mark();
+  }catch(e){$("#m_sug").textContent="Pick an amount below."}
+  $("#m_amts").querySelectorAll("button").forEach(b=>b.onclick=()=>{chosen=+b.dataset.a;$("#m_custom").value="";mark()});
+}
+function mark(){$("#m_amts").querySelectorAll("button").forEach(b=>b.classList.toggle("sel",+b.dataset.a===chosen))}
+$("#m_custom").oninput=e=>{chosen=+e.target.value||null;mark()};
+$("#m_go").onclick=async()=>{
+  if(!chosen||chosen<=0)return toast("Choose an amount");
+  try{await api("/api/donate",{campaign_id:cur.id,amount:chosen,event_id:ev?ev.event_id:null});
+    $("#modal").classList.remove("on");toast(`Thank you! RM${chosen} donated (demo)`);loadList()}catch(e){toast(e.message)}
+};
+$("#m_no").onclick=async()=>{
+  $("#modal").classList.remove("on");
+  if(ev){try{await api("/feedback",{event_id:ev.event_id,donated_rm:0})}catch(e){}}
+};
+
+$("#c_urg").oninput=e=>$("#urgv").textContent=e.target.value+"%";
+$("#gen").onclick=async()=>{
+  const name=$("#c_name").value.trim(); if(!name)return toast("Enter the pet's name");
+  $("#gen").disabled=true;$("#gen").textContent="Writing…";
+  try{
+    const r=await api("/generate_story",{name,species:$("#c_species").value,age_months:+$("#c_age").value||0,
+      health_notes:$("#c_notes").value,goal_rm:+$("#c_goal").value||1});
+    const m=r.draft.match(/^\s*Title:\s*(.+?)\s*\n+([\s\S]*)$/i);
+    $("#c_title").value=m?m[1]:"Help "+name; $("#c_story").value=(m?m[2]:r.draft).trim();
+    $("#src").textContent="Source: "+r.source+" · AI draft — a human must review before publishing.";
+    $("#draftbox").classList.remove("hide");
+  }catch(e){toast(e.message)}
+  $("#gen").disabled=false;$("#gen").textContent="✨ Write story with AI";
+};
+$("#publish").onclick=async()=>{
+  try{await api("/api/campaigns",{name:$("#c_name").value.trim(),species:$("#c_species").value,age_months:+$("#c_age").value||0,
+    title:$("#c_title").value,story:$("#c_story").value,photo_url:$("#c_photo").value.trim(),goal:+$("#c_goal").value||1,
+    urgency:(+$("#c_urg").value)/100});
+    toast("Campaign published!");$("#draftbox").classList.add("hide");document.querySelector('nav button[data-tab=browse]').click()}
+  catch(e){toast(e.message)}
+};
+
+async function loadDash(){
+  const s=await api("/api/stats");
+  const shown=s.arms.reduce((a,x)=>a+x.shown,0);
+  $("#kpis").innerHTML=[["RM"+Math.round(s.total_raised),"Total raised"],[s.donation_count,"Donations"],[s.campaigns,"Campaigns"],[shown,"Asks shown"]]
+    .map(k=>`<div class="kpi"><b>${k[0]}</b>${k[1]}</div>`).join("");
+  const mx=Math.max(1,...s.arms.map(a=>a.shown));
+  $("#bars").innerHTML=s.arms.length?s.arms.map(a=>`<div class="bar-row"><span style="width:60px">RM${a.ask}</span><i style="width:${Math.round(100*a.shown/mx)*0.6}%"></i><span>${a.shown} shown</span></div>`).join(""):"<p class='note'>No asks shown yet — open a campaign and click Donate.</p>";
+  $("#tbl").innerHTML=s.arms.length?"<tr><th>Ask</th><th>Shown</th><th>Donations</th><th>Conversion</th><th>Revenue</th></tr>"+
+    s.arms.map(a=>`<tr><td>RM${a.ask}</td><td>${a.shown}</td><td>${a.donations}</td><td>${(100*a.conversion).toFixed(0)}%</td><td>RM${Math.round(a.revenue)}</td></tr>`).join(""):"";
+}
+loadList();
+</script>
+</body>
+</html>
